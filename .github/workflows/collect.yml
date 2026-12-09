@@ -35,6 +35,11 @@ jobs:
             -o /dev/null \
             -w "HTTP: %{http_code} | Duration: %{time_total}s\n" \
             https://www.pls-zh.ch/plsFeed/rss || true
+          echo "Testing IPv6 connection"
+          curl -6 -L --connect-timeout 10 --max-time 20 \
+            -o /dev/null \
+            -w "IPv6 HTTP: %{http_code} | Duration: %{time_total}s\n" \
+            https://www.pls-zh.ch/plsFeed/rss || true
 
       - name: Collect snapshot
         run: python src/collect_parking_data.py
