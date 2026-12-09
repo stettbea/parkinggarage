@@ -40,8 +40,12 @@ COLUMNS = [
 ]
 
 
-def fetch_feed(retries=3, wait_seconds=10):
-    """Download the feed, retrying a few times on network errors."""
+def fetch_feed(retries=8, wait_seconds=20):
+    """Download the feed, retrying on network errors.
+
+    pls-zh.ch drops many connections from cloud providers (also from the
+    Cloudflare relay, which then answers HTTP 522). Single attempts fail often,
+    so we retry for up to ~5 minutes; this still fits the 15-minute schedule."""
     for attempt in range(1, retries + 1):
         try:
             req = urllib.request.Request(FEED_URL, headers={"User-Agent": "ZHAW-student-project/1.0"})
@@ -81,8 +85,10 @@ def parse_item(item, fetched_at):
 
 
 def main():
+    feed = fetch_feed()
+    # timestamp AFTER the download, because retries can take several minutes
     fetched_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    root = ET.fromstring(fetch_feed())
+    root = ET.fromstring(feed)
     rows = [parse_item(item, fetched_at) for item in root.iter("item")]
 
     RAW_DIR.mkdir(parents=True, exist_ok=True)
