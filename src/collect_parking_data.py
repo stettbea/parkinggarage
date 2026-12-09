@@ -14,6 +14,7 @@ Each <item> contains:
 """
 
 import csv
+import os
 import sys
 import time
 import urllib.request
@@ -22,7 +23,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-FEED_URL = "https://www.pls-zh.ch/plsFeed/rss"  # http:// redirects (301) to https://
+# PLS_FEED_URL can point to a relay (cloudflare/pls-relay-worker.js), because
+# pls-zh.ch blocks GitHub-hosted runners. Default: the original feed.
+FEED_URL = os.environ.get("PLS_FEED_URL") or "https://www.pls-zh.ch/plsFeed/rss"
 NS = {"dc": "http://purl.org/dc/elements/1.1/"}
 RAW_DIR = Path(__file__).resolve().parent.parent / "data" / "raw"
 

@@ -42,6 +42,8 @@ jobs:
             https://www.pls-zh.ch/plsFeed/rss || true
 
       - name: Collect snapshot
+        env:
+          PLS_FEED_URL: ${{ secrets.PLS_FEED_URL }}
         run: python src/collect_parking_data.py
 
       - name: Commit new data
