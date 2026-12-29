@@ -10,6 +10,15 @@ The objective is to understand how parking garage utilization varies across loca
 
 **How do parking garage utilization patterns in Zurich differ by location, time of day, weekday/weekend and weather conditions, and how reliably can periods of high utilization be identified?**
 
+## Key Results
+
+Data from 20 October to 20 December 2026: 181,761 cleaned readings from 33 garages.
+
+- **Location:** Four types of garages; the fullest are mostly in the city centre and near the lake.
+- **Time:** Utilization peaks at 13:00 on weekdays and at 15:00 on weekends.
+- **Weather:** Rain lowers utilization only slightly (2 to 4 percentage points).
+- **Forecast:** High utilization in 30 minutes is predicted well overall (F1 0.92), but only 42% of the garages that are about to fill up are found.
+
 ## Data Sources
 
 The project combines three main data sources:
@@ -17,7 +26,7 @@ The project combines three main data sources:
 | Data Source | Description |
 |---|---|
 | Zurich Parking Guidance System (PLS) | Parking garage availability and status data, collected approximately every 15 minutes |
-| City of Zurich Open Data | Capacity, address and coordinates of 136 public parking garages (web API). Two missing capacities come from web scraping of pls-zh.ch, two missing coordinates from the swisstopo address search |
+| City of Zurich Open Data | Capacity, address and coordinates (web API). The city list contains 136 garages; we use it to look up the 37 garages in the live feed. Two missing capacities come from web scraping of pls-zh.ch, two missing coordinates from the swisstopo address search |
 | Open-Meteo Historical Forecast API | Hourly weather data, including temperature, precipitation, snowfall, wind speed, and cloud cover |
 
 ## Technologies
@@ -26,13 +35,14 @@ The project combines three main data sources:
 - **PostgreSQL (Neon):** Database storage
 - **GitHub Actions:** Automated data collection
 - **SQL:** Data integration and querying
-- **Jupyter Notebooks:** Data cleaning, exploratory analysis, and machine learning
+- **Jupyter Notebooks:** Data integration, cleaning, exploratory analysis, clustering, statistical tests, and machine learning
 
 ## Repository Structure
 
 ```text
 parkinggarage/
 ├── .github/workflows/     # Automated data collection
+├── cloudflare/            # Relay for the parking feed
 ├── data/
 │   ├── raw/               # Collected raw data
 │   ├── processed/         # Cleaned datasets
@@ -80,6 +90,8 @@ The project focuses on:
 - Differences between weekdays and weekends
 - Relationships between weather conditions and parking utilization
 - Identification and prediction of high-utilization periods
+- Types of parking garages, found with k-means clustering
+- Statistical tests: chi-squared, ANOVA, and correlation
 
 ## Documentation
 
@@ -92,7 +104,7 @@ For further information about data collection, database integration, synchroniza
 | Team Member | Main Responsibility |
 |---|---|
 | Andrea | Data collection, database management, SQL integration, and technical documentation |
-| Kristina | Data cleaning, data integration, and data quality |
+| Kristina | Data integration, data cleaning, maps, k-means clustering, and statistical tests |
 | Béa | Exploratory data analysis and machine learning |
 
 ## AI Usage
