@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_2b98e087280a54020f06163b77008430 {
+                    position: relative;
+                    width: 100.0vw;
+                    height: 100.0vh;
+
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>/*
+ * Glyphicons Halflings -- the icon font used by folium's default Awesome Markers
+ * (Icon(prefix="glyphicon")). Extracted from Bootstrap 3's glyphicon rules only.
+ *
+ * folium previously loaded netdna's bootstrap-glyphicons.css, which despite its
+ * name ships a full Bootstrap-3 base stylesheet (normalize reset + global `body`
+ * rules) that leaked onto the host page (GH-1820). This file provides just the
+ * @font-face and .glyphicon/.glyphicon-* rules needed for the markers, with no
+ * page-wide side effects. Font files are served from jsDelivr.
+ */
+@font-face{font-family:'Glyphicons Halflings';src:url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.eot');src:url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.eot?#iefix') format('embedded-opentype'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.woff') format('woff'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.ttf') format('truetype'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.svg#glyphicons-halflingsregular') format('svg');}.glyphicon{position:relative;top:1px;display:inline-block;font-family:'Glyphicons Halflings';font-style:normal;font-weight:normal;line-height:1;-webkit-font-smoothing:antialiased;}
+.glyphicon-asterisk:before{content:"\2a";}
+.glyphicon-plus:before{content:"\2b";}
+.glyphicon-euro:before{content:"\20ac";}
+.glyphicon-minus:before{content:"\2212";}
+.glyphicon-cloud:before{content:"\2601";}
+.glyphicon-envelope:before{content:"\2709";}
+.glyphicon-pencil:before{content:"\270f";}
+.glyphicon-glass:before{content:"\e001";}
+.glyphicon-music:before{content:"\e002";}
+.glyphicon-search:before{content:"\e003";}
+.glyphicon-heart:before{content:"\e005";}
+.glyphicon-star:before{content:"\e006";}
+.glyphicon-star-empty:before{content:"\e007";}
+.glyphicon-user:before{content:"\e008";}
+.glyphicon-film:before{content:"\e009";}
+.glyphicon-th-large:before{content:"\e010";}
+.glyphicon-th:before{content:"\e011";}
+.glyphicon-th-list:before{content:"\e012";}
+.glyphicon-ok:before{content:"\e013";}
+.glyphicon-remove:before{content:"\e014";}
+.glyphicon-zoom-in:before{content:"\e015";}
+.glyphicon-zoom-out:before{content:"\e016";}
+.glyphicon-off:before{content:"\e017";}
+.glyphicon-signal:before{content:"\e018";}
+.glyphicon-cog:before{content:"\e019";}
+.glyphicon-trash:before{content:"\e020";}
+.glyphicon-home:before{content:"\e021";}
+.glyphicon-file:before{content:"\e022";}
+.glyphicon-time:before{content:"\e023";}
+.glyphicon-road:before{content:"\e024";}
+.glyphicon-download-alt:before{content:"\e025";}
+.glyphicon-download:before{content:"\e026";}
+.glyphicon-upload:before{content:"\e027";}
+.glyphicon-inbox:before{content:"\e028";}
+.glyphicon-play-circle:before{content:"\e029";}
+.glyphicon-repeat:before{content:"\e030";}
+.glyphicon-refresh:before{content:"\e031";}
+.glyphicon-list-alt:before{content:"\e032";}
+.glyphicon-flag:before{content:"\e034";}
+.glyphicon-headphones:before{content:"\e035";}
+.glyphicon-volume-off:before{content:"\e036";}
+.glyphicon-volume-down:before{content:"\e037";}
+.glyphicon-volume-up:before{content:"\e038";}
+.glyphicon-qrcode:before{content:"\e039";}
+.glyphicon-barcode:before{content:"\e040";}
+.glyphicon-tag:before{content:"\e041";}
+.glyphicon-tags:before{content:"\e042";}
+.glyphicon-book:before{content:"\e043";}
+.glyphicon-print:before{content:"\e045";}
+.glyphicon-font:before{content:"\e047";}
+.glyphicon-bold:before{content:"\e048";}
+.glyphicon-italic:before{content:"\e049";}
+.glyphicon-text-height:before{content:"\e050";}
+.glyphicon-text-width:before{content:"\e051";}
+.glyphicon-align-left:before{content:"\e052";}
+.glyphicon-align-center:before{content:"\e053";}
+.glyphicon-align-right:before{content:"\e054";}
+.glyphicon-align-justify:before{content:"\e055";}
+.glyphicon-list:before{content:"\e056";}
+.glyphicon-indent-left:before{content:"\e057";}
+.glyphicon-indent-right:before{content:"\e058";}
+.glyphicon-facetime-video:before{content:"\e059";}
+.glyphicon-picture:before{content:"\e060";}
+.glyphicon-map-marker:before{content:"\e062";}
+.glyphicon-adjust:before{content:"\e063";}
+.glyphicon-tint:before{content:"\e064";}
+.glyphicon-edit:before{content:"\e065";}
+.glyphicon-share:before{content:"\e066";}
+.glyphicon-check:before{content:"\e067";}
+.glyphicon-move:before{content:"\e068";}
+.glyphicon-step-backward:before{content:"\e069";}
+.glyphicon-fast-backward:before{content:"\e070";}
+.glyphicon-backward:before{content:"\e071";}
+.glyphicon-play:before{content:"\e072";}
+.glyphicon-pause:before{content:"\e073";}
+.glyphicon-stop:before{content:"\e074";}
+.glyphicon-forward:before{content:"\e075";}
+.glyphicon-fast-forward:before{content:"\e076";}
+.glyphicon-step-forward:before{content:"\e077";}
+.glyphicon-eject:before{content:"\e078";}
+.glyphicon-chevron-left:before{content:"\e079";}
+.glyphicon-chevron-right:before{content:"\e080";}
+.glyphicon-plus-sign:before{content:"\e081";}
+.glyphicon-minus-sign:before{content:"\e082";}
+.glyphicon-remove-sign:before{content:"\e083";}
+.glyphicon-ok-sign:before{content:"\e084";}
+.glyphicon-question-sign:before{content:"\e085";}
+.glyphicon-info-sign:before{content:"\e086";}
+.glyphicon-screenshot:before{content:"\e087";}
+.glyphicon-remove-circle:before{content:"\e088";}
+.glyphicon-ok-circle:before{content:"\e089";}
+.glyphicon-ban-circle:before{content:"\e090";}
+.glyphicon-arrow-left:before{content:"\e091";}
+.glyphicon-arrow-right:before{content:"\e092";}
+.glyphicon-arrow-up:before{content:"\e093";}
+.glyphicon-arrow-down:before{content:"\e094";}
+.glyphicon-share-alt:before{content:"\e095";}
+.glyphicon-resize-full:before{content:"\e096";}
+.glyphicon-resize-small:before{content:"\e097";}
+.glyphicon-exclamation-sign:before{content:"\e101";}
+.glyphicon-gift:before{content:"\e102";}
+.glyphicon-leaf:before{content:"\e103";}
+.glyphicon-eye-open:before{content:"\e105";}
+.glyphicon-eye-close:before{content:"\e106";}
+.glyphicon-warning-sign:before{content:"\e107";}
+.glyphicon-plane:before{content:"\e108";}
+.glyphicon-random:before{content:"\e110";}
+.glyphicon-comment:before{content:"\e111";}
+.glyphicon-magnet:before{content:"\e112";}
+.glyphicon-chevron-up:before{content:"\e113";}
+.glyphicon-chevron-down:before{content:"\e114";}
+.glyphicon-retweet:before{content:"\e115";}
+.glyphicon-shopping-cart:before{content:"\e116";}
+.glyphicon-folder-close:before{content:"\e117";}
+.glyphicon-folder-open:before{content:"\e118";}
+.glyphicon-resize-vertical:before{content:"\e119";}
+.glyphicon-resize-horizontal:before{content:"\e120";}
+.glyphicon-hdd:before{content:"\e121";}
+.glyphicon-bullhorn:before{content:"\e122";}
+.glyphicon-certificate:before{content:"\e124";}
+.glyphicon-thumbs-up:before{content:"\e125";}
+.glyphicon-thumbs-down:before{content:"\e126";}
+.glyphicon-hand-right:before{content:"\e127";}
+.glyphicon-hand-left:before{content:"\e128";}
+.glyphicon-hand-up:before{content:"\e129";}
+.glyphicon-hand-down:before{content:"\e130";}
+.glyphicon-circle-arrow-right:before{content:"\e131";}
+.glyphicon-circle-arrow-left:before{content:"\e132";}
+.glyphicon-circle-arrow-up:before{content:"\e133";}
+.glyphicon-circle-arrow-down:before{content:"\e134";}
+.glyphicon-globe:before{content:"\e135";}
+.glyphicon-tasks:before{content:"\e137";}
+.glyphicon-filter:before{content:"\e138";}
+.glyphicon-fullscreen:before{content:"\e140";}
+.glyphicon-dashboard:before{content:"\e141";}
+.glyphicon-heart-empty:before{content:"\e143";}
+.glyphicon-link:before{content:"\e144";}
+.glyphicon-phone:before{content:"\e145";}
+.glyphicon-usd:before{content:"\e148";}
+.glyphicon-gbp:before{content:"\e149";}
+.glyphicon-sort:before{content:"\e150";}
+.glyphicon-sort-by-alphabet:before{content:"\e151";}
+.glyphicon-sort-by-alphabet-alt:before{content:"\e152";}
+.glyphicon-sort-by-order:before{content:"\e153";}
+.glyphicon-sort-by-order-alt:before{content:"\e154";}
+.glyphicon-sort-by-attributes:before{content:"\e155";}
+.glyphicon-sort-by-attributes-alt:before{content:"\e156";}
+.glyphicon-unchecked:before{content:"\e157";}
+.glyphicon-expand:before{content:"\e158";}
+.glyphicon-collapse-down:before{content:"\e159";}
+.glyphicon-collapse-up:before{content:"\e160";}
+.glyphicon-log-in:before{content:"\e161";}
+.glyphicon-flash:before{content:"\e162";}
+.glyphicon-log-out:before{content:"\e163";}
+.glyphicon-new-window:before{content:"\e164";}
+.glyphicon-record:before{content:"\e165";}
+.glyphicon-save:before{content:"\e166";}
+.glyphicon-open:before{content:"\e167";}
+.glyphicon-saved:before{content:"\e168";}
+.glyphicon-import:before{content:"\e169";}
+.glyphicon-export:before{content:"\e170";}
+.glyphicon-send:before{content:"\e171";}
+.glyphicon-floppy-disk:before{content:"\e172";}
+.glyphicon-floppy-saved:before{content:"\e173";}
+.glyphicon-floppy-remove:before{content:"\e174";}
+.glyphicon-floppy-save:before{content:"\e175";}
+.glyphicon-floppy-open:before{content:"\e176";}
+.glyphicon-credit-card:before{content:"\e177";}
+.glyphicon-transfer:before{content:"\e178";}
+.glyphicon-cutlery:before{content:"\e179";}
+.glyphicon-header:before{content:"\e180";}
+.glyphicon-compressed:before{content:"\e181";}
+.glyphicon-earphone:before{content:"\e182";}
+.glyphicon-phone-alt:before{content:"\e183";}
+.glyphicon-tower:before{content:"\e184";}
+.glyphicon-stats:before{content:"\e185";}
+.glyphicon-sd-video:before{content:"\e186";}
+.glyphicon-hd-video:before{content:"\e187";}
+.glyphicon-subtitles:before{content:"\e188";}
+.glyphicon-sound-stereo:before{content:"\e189";}
+.glyphicon-sound-dolby:before{content:"\e190";}
+.glyphicon-sound-5-1:before{content:"\e191";}
+.glyphicon-sound-6-1:before{content:"\e192";}
+.glyphicon-sound-7-1:before{content:"\e193";}
+.glyphicon-copyright-mark:before{content:"\e194";}
+.glyphicon-registration-mark:before{content:"\e195";}
+.glyphicon-cloud-download:before{content:"\e197";}
+.glyphicon-cloud-upload:before{content:"\e198";}
+.glyphicon-tree-conifer:before{content:"\e199";}
+.glyphicon-tree-deciduous:before{content:"\e200";}
+.glyphicon-briefcase:before{content:"\1f4bc";}
+.glyphicon-calendar:before{content:"\1f4c5";}
+.glyphicon-pushpin:before{content:"\1f4cc";}
+.glyphicon-paperclip:before{content:"\1f4ce";}
+.glyphicon-camera:before{content:"\1f4f7";}
+.glyphicon-lock:before{content:"\1f512";}
+.glyphicon-bell:before{content:"\1f514";}
+.glyphicon-bookmark:before{content:"\1f516";}
+.glyphicon-fire:before{content:"\1f525";}
+.glyphicon-wrench:before{content:"\1f527";}
+</style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+</head>
+<body>
+    
+    <div style="position:fixed;bottom:30px;left:30px;z-index:9999;background:white;padding:10px 14px;border-radius:6px;font:14px Arial;box-shadow:0 1px 4px #888"><div><span style="color:#2E9E44;font-size:18px">&#9679;</span> Ruhig</div><div><span style="color:#1565C0;font-size:18px">&#9679;</span> Werktag</div><div><span style="color:#F2A900;font-size:18px">&#9679;</span> Einkauf & Freizeit</div><div><span style="color:#D64545;font-size:18px">&#9679;</span> Fast immer voll</div></div>
+    
+            <div class="folium-map" id="map_2b98e087280a54020f06163b77008430" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_2b98e087280a54020f06163b77008430 = L.map(
+                "map_2b98e087280a54020f06163b77008430",
+                {
+                    center: [47.385, 8.535],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 13,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+
+            
+
+        
+    
+            var tile_layer_7ef5477792d39ba20572945dce2b1dfd = L.tileLayer(
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 19,
+  "maxNativeZoom": 19,
+  "noWrap": false,
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_7ef5477792d39ba20572945dce2b1dfd.addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            map_2b98e087280a54020f06163b77008430.fitBounds(
+                [[47.414853, 8.540591], [47.379393, 8.50812], [47.412826, 8.540275], [47.410875, 8.540895], [47.381678, 8.509422], [47.412941, 8.543832], [47.414233, 8.5391], [47.413603, 8.536488], [47.386645, 8.539427], [47.407595, 8.548751], [47.360383, 8.553527], [47.412086, 8.547492], [47.36591, 8.53612], [47.412431, 8.539127], [47.387572, 8.517785], [47.390902, 8.517561], [47.398158, 8.546502], [47.378908, 8.549771], [47.375179290771484, 8.550691604614258], [47.37569, 8.535496], [47.376055, 8.537717], [47.381563, 8.537598], [47.37641, 8.526968], [47.373841, 8.536501], [47.365203, 8.547099], [47.3687, 8.54801], [47.410648345947266, 8.549735069274902], [47.374372, 8.540752], [47.367372, 8.535696], [47.381153, 8.506867], [47.372146, 8.536012], [47.361735, 8.548526], [47.355402, 8.553073]],
+                {}
+            );
+        
+    
+            var circle_marker_6812154155484149d9e1ee7d3209b4ed = L.circleMarker(
+                [47.414853, 8.540591],
+                {"bubblingMouseEvents": true, "color": "#2E9E44", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2E9E44", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 11.297259759663213, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_6812154155484149d9e1ee7d3209b4ed.bindTooltip(
+                `<div>
+                     Parkhaus Accu: Ruhig, 213 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_e8cf7287e541fd0c0f609bd043dfe79f = L.circleMarker(
+                [47.379393, 8.50812],
+                {"bubblingMouseEvents": true, "color": "#2E9E44", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2E9E44", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8.06201920231798, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_e8cf7287e541fd0c0f609bd043dfe79f.bindTooltip(
+                `<div>
+                     Parkhaus Albisriederplatz: Ruhig, 66 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_ce8ae10130733c7a220507caf9799c56 = L.circleMarker(
+                [47.412826, 8.540275],
+                {"bubblingMouseEvents": true, "color": "#2E9E44", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2E9E44", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 13.7082439194738, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_ce8ae10130733c7a220507caf9799c56.bindTooltip(
+                `<div>
+                     Parkhaus Center Eleven: Ruhig, 377 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_53da53f51f1f84800b5af6da091dabac = L.circleMarker(
+                [47.410875, 8.540895],
+                {"bubblingMouseEvents": true, "color": "#2E9E44", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2E9E44", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10.041522986797286, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_53da53f51f1f84800b5af6da091dabac.bindTooltip(
+                `<div>
+                     Parkhaus Cityport: Ruhig, 146 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_36642c6014832622c71b4306414a1f97 = L.circleMarker(
+                [47.381678, 8.509422],
+                {"bubblingMouseEvents": true, "color": "#2E9E44", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2E9E44", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 9.26782687642637, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_36642c6014832622c71b4306414a1f97.bindTooltip(
+                `<div>
+                     Parkhaus Hardau II: Ruhig, 111 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_46fa50d770bddca56a115b7613742c8b = L.circleMarker(
+                [47.412941, 8.543832],
+                {"bubblingMouseEvents": true, "color": "#2E9E44", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2E9E44", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 9.894913061275798, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_46fa50d770bddca56a115b7613742c8b.bindTooltip(
+                `<div>
+                     Parkhaus Jungholz: Ruhig, 139 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_726755acf2407fa672e4cbda3b521a58 = L.circleMarker(
+                [47.414233, 8.5391],
+                {"bubblingMouseEvents": true, "color": "#2E9E44", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2E9E44", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8.949747468305834, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_726755acf2407fa672e4cbda3b521a58.bindTooltip(
+                `<div>
+                     Parkhaus Max-Bill-Platz: Ruhig, 98 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_8c73edefb67470db16be00e5c3d62a2b = L.circleMarker(
+                [47.413603, 8.536488],
+                {"bubblingMouseEvents": true, "color": "#2E9E44", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2E9E44", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 9.385164807134505, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_8c73edefb67470db16be00e5c3d62a2b.bindTooltip(
+                `<div>
+                     Parkhaus Octavo: Ruhig, 116 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_1d0a4452b16544bcd98a99bd67018cdd = L.circleMarker(
+                [47.386645, 8.539427],
+                {"bubblingMouseEvents": true, "color": "#2E9E44", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2E9E44", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 11.905694150420949, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_1d0a4452b16544bcd98a99bd67018cdd.bindTooltip(
+                `<div>
+                     Parkhaus Stampfenbach: Ruhig, 250 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_3423a075895822b60f958423c0cc1c14 = L.circleMarker(
+                [47.407595, 8.548751],
+                {"bubblingMouseEvents": true, "color": "#1565C0", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1565C0", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7.464101615137754, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_3423a075895822b60f958423c0cc1c14.bindTooltip(
+                `<div>
+                     Parkhaus Dorflinde: Werktag, 48 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_6158cabec5722a8c0175d9be7c43aff6 = L.circleMarker(
+                [47.360383, 8.553527],
+                {"bubblingMouseEvents": true, "color": "#1565C0", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1565C0", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10.06217782649107, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_6158cabec5722a8c0175d9be7c43aff6.bindTooltip(
+                `<div>
+                     Parkhaus Feldegg: Werktag, 147 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_ac74b5d1f4af9beb55b4f23554d8cda5 = L.circleMarker(
+                [47.412086, 8.547492],
+                {"bubblingMouseEvents": true, "color": "#1565C0", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1565C0", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10.782329983125269, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_ac74b5d1f4af9beb55b4f23554d8cda5.bindTooltip(
+                `<div>
+                     Parkhaus Nordhaus: Werktag, 184 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_c2b04075bb59bef469b98051ec12d758 = L.circleMarker(
+                [47.36591, 8.53612],
+                {"bubblingMouseEvents": true, "color": "#1565C0", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1565C0", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 12.170067319184096, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_c2b04075bb59bef469b98051ec12d758.bindTooltip(
+                `<div>
+                     Parkhaus Park Hyatt: Werktag, 267 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_9fdf1989040c7470ceb685ccd9c56240 = L.circleMarker(
+                [47.412431, 8.539127],
+                {"bubblingMouseEvents": true, "color": "#1565C0", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1565C0", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7.041381265149109, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_9fdf1989040c7470ceb685ccd9c56240.bindTooltip(
+                `<div>
+                     Parkhaus Parkside: Werktag, 37 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_40ac8b8efe52773b1c9c2553582ba867 = L.circleMarker(
+                [47.387572, 8.517785],
+                {"bubblingMouseEvents": true, "color": "#1565C0", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1565C0", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 12.306623862918075, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_40ac8b8efe52773b1c9c2553582ba867.bindTooltip(
+                `<div>
+                     Parkhaus Pfingstweid: Werktag, 276 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_a716d8a96045518404d418f7d2b66832 = L.circleMarker(
+                [47.390902, 8.517561],
+                {"bubblingMouseEvents": true, "color": "#1565C0", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1565C0", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7.905124837953327, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_a716d8a96045518404d418f7d2b66832.bindTooltip(
+                `<div>
+                     Puls 5 Parkgarage: Werktag, 61 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_874247573a92d8afe34838c0a5e33740 = L.circleMarker(
+                [47.398158, 8.546502],
+                {"bubblingMouseEvents": true, "color": "#1565C0", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1565C0", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 17.738631664034088, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_874247573a92d8afe34838c0a5e33740.bindTooltip(
+                `<div>
+                     Parkhaus Uni Irchel: Werktag, 755 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_fdc062a778ce179846cd37e385ba0124 = L.circleMarker(
+                [47.378908, 8.549771],
+                {"bubblingMouseEvents": true, "color": "#1565C0", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1565C0", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 9.099019513592784, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_fdc062a778ce179846cd37e385ba0124.bindTooltip(
+                `<div>
+                     Parkhaus USZ Nord: Werktag, 104 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_2aa41265ae96eb931851b22b4bfbe9db = L.circleMarker(
+                [47.375179290771484, 8.550691604614258],
+                {"bubblingMouseEvents": true, "color": "#1565C0", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1565C0", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8.47213595499958, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_2aa41265ae96eb931851b22b4bfbe9db.bindTooltip(
+                `<div>
+                     Parkplatz USZ Süd: Werktag, 80 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_7d841e516bdbd3bc0b1d7e878f56aebc = L.circleMarker(
+                [47.37569, 8.535496],
+                {"bubblingMouseEvents": true, "color": "#F2A900", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#F2A900", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 16.318684994754918, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_7d841e516bdbd3bc0b1d7e878f56aebc.bindTooltip(
+                `<div>
+                     Parkhaus City Parking: Einkauf & Freizeit, 607 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_d73d1ec83712dc183aa554e31cca249c = L.circleMarker(
+                [47.376055, 8.537717],
+                {"bubblingMouseEvents": true, "color": "#F2A900", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#F2A900", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 9.894913061275798, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_d73d1ec83712dc183aa554e31cca249c.bindTooltip(
+                `<div>
+                     Parkhaus Globus: Einkauf & Freizeit, 139 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_b009c65664ec18cec9f4c97e39622cbc = L.circleMarker(
+                [47.381563, 8.537598],
+                {"bubblingMouseEvents": true, "color": "#F2A900", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#F2A900", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10.6332495807108, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_b009c65664ec18cec9f4c97e39622cbc.bindTooltip(
+                `<div>
+                     Parkhaus Hauptbahnhof: Einkauf & Freizeit, 176 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_00de21d02adb17adc27bf7e2c0a36e51 = L.circleMarker(
+                [47.37641, 8.526968],
+                {"bubblingMouseEvents": true, "color": "#F2A900", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#F2A900", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8.183300132670379, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_00de21d02adb17adc27bf7e2c0a36e51.bindTooltip(
+                `<div>
+                     Parkhaus Helvetiaplatz: Einkauf & Freizeit, 70 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_b0ebe7b3e2fe0e2ebcec8b684775c908 = L.circleMarker(
+                [47.373841, 8.536501],
+                {"bubblingMouseEvents": true, "color": "#F2A900", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#F2A900", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 11.533259586659682, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_b0ebe7b3e2fe0e2ebcec8b684775c908.bindTooltip(
+                `<div>
+                     Parkhaus Jelmoli: Einkauf & Freizeit, 227 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_fb571d2d3b1ddd8d290c4850884ae3c2 = L.circleMarker(
+                [47.365203, 8.547099],
+                {"bubblingMouseEvents": true, "color": "#F2A900", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#F2A900", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 12.616843969807043, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_fb571d2d3b1ddd8d290c4850884ae3c2.bindTooltip(
+                `<div>
+                     Parkhaus Opéra: Einkauf & Freizeit, 297 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_438e232a11763db7581d8e29683d160b = L.circleMarker(
+                [47.3687, 8.54801],
+                {"bubblingMouseEvents": true, "color": "#F2A900", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#F2A900", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 14.954451150103322, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_438e232a11763db7581d8e29683d160b.bindTooltip(
+                `<div>
+                     Parkhaus Hohe Promenade: Einkauf & Freizeit, 480 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_8c5eba672c424a6fd129d5c1c3f5afcb = L.circleMarker(
+                [47.410648345947266, 8.549735069274902],
+                {"bubblingMouseEvents": true, "color": "#F2A900", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#F2A900", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10.855654600401044, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_8c5eba672c424a6fd129d5c1c3f5afcb.bindTooltip(
+                `<div>
+                     Parkplatz Theater 11: Einkauf & Freizeit, 188 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_be1888ae73aa62800fbf85feb659d620 = L.circleMarker(
+                [47.374372, 8.540752],
+                {"bubblingMouseEvents": true, "color": "#F2A900", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#F2A900", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 14.965856099730654, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_be1888ae73aa62800fbf85feb659d620.bindTooltip(
+                `<div>
+                     Parkhaus Urania: Einkauf & Freizeit, 481 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_36ec96acf93a51d3b4f16034c7200af2 = L.circleMarker(
+                [47.367372, 8.535696],
+                {"bubblingMouseEvents": true, "color": "#D64545", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#D64545", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 12.031189202104505, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_36ec96acf93a51d3b4f16034c7200af2.bindTooltip(
+                `<div>
+                     Parkhaus Bleicherweg: Fast immer voll, 258 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_0fb7d1fea4210b1f3170eb7d40d6f26e = L.circleMarker(
+                [47.381153, 8.506867],
+                {"bubblingMouseEvents": true, "color": "#D64545", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#D64545", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 12.803408430829505, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_0fb7d1fea4210b1f3170eb7d40d6f26e.bindTooltip(
+                `<div>
+                     Parkhaus Crowne Plaza: Fast immer voll, 310 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_bc3edf114569f6986550bccb96741582 = L.circleMarker(
+                [47.372146, 8.536012],
+                {"bubblingMouseEvents": true, "color": "#D64545", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#D64545", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 9.244044240850759, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_bc3edf114569f6986550bccb96741582.bindTooltip(
+                `<div>
+                     Parkhaus Talgarten: Fast immer voll, 110 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_f609e3cb90a5777a3a11dad61d387111 = L.circleMarker(
+                [47.361735, 8.548526],
+                {"bubblingMouseEvents": true, "color": "#D64545", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#D64545", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10.18465843842649, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_f609e3cb90a5777a3a11dad61d387111.bindTooltip(
+                `<div>
+                     Parkhaus Utoquai: Fast immer voll, 153 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_a68207cf716752508ae945b23a09d618 = L.circleMarker(
+                [47.355402, 8.553073],
+                {"bubblingMouseEvents": true, "color": "#D64545", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#D64545", "fillOpacity": 0.8, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10.98212002188447, "stroke": true, "weight": 1}
+            ).addTo(map_2b98e087280a54020f06163b77008430);
+        
+    
+            circle_marker_a68207cf716752508ae945b23a09d618.bindTooltip(
+                `<div>
+                     Parkhaus Zürichhorn: Fast immer voll, 195 Plätze
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+</script>
+</html>
