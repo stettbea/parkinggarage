@@ -98,7 +98,7 @@ For further information about data collection, database integration, synchroniza
 
 | Tool | Used for |
 |---|---|
-| Claude | Support with code (e.g. feed relay, loading the clusters into the database), recalculation of the results, slide design, first draft of the talk and the appendix |
+| Claude | Support with code (e.g. feed relay, loading the clusters into the database), slide design and structure and first draft of the appendix |
 | GitHub Copilot | Support with code |
 
 **Advantage:** Speed. When the parking server blocked GitHub on 9 December, a relay was ready on the same day.
