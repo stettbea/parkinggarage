@@ -98,7 +98,7 @@ For further information about data collection, database integration, synchroniza
 
 | Tool | Used for |
 |---|---|
-| Claude | Support with code (e.g. feed relay, loading the clusters into the database), slide design and structure and first draft of the appendix |
+| Claude | Support with code (e.g. data cleaning, clustering, statistical tests, feed relay, loading the clusters into the database), slide design and structure and first draft of the appendix |
 | GitHub Copilot | Support with code |
 
 **Advantage:** Speed. When the parking server blocked GitHub on 9 December, a relay was ready on the same day.
@@ -109,3 +109,6 @@ For further information about data collection, database integration, synchroniza
 
 - The relay did not fully solve the block. The server also drops connections from the relay (HTTP 522). Even with up to 8 retries, only about 89 % of the 15-minute slots have been filled since 9 December (99.7 % before).
 - Claude had no access to the live database. It could only recheck the results with the exported CSV files.
+- **Wrong cleaning rule:** Claude first suggested deleting values older than 30 minutes. This would have removed valid night readings, because the feed time shows the last change, not the last measurement.
+- **Missed frozen display:** Its 48-hour rule did not catch the garage Züri 11, because only the time stamp was refreshed. We noticed because 34 instead of 33 garages were left, and added a new rule.
+- **Circular test:** It suggested an ANOVA between the clusters. This would be circular, because the clusters are built from the same utilization values. We compared weekdays instead.
