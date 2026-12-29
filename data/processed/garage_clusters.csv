@@ -1,32 +1,32 @@
 parking_id,parking_name,cluster,cluster_name
-accu,Parkhaus Accu,1,Ruhig
-albisriederplatz,Parkhaus Albisriederplatz,1,Ruhig
-center_11,Parkhaus Center Eleven,1,Ruhig
-cityport,Parkhaus Cityport,1,Ruhig
-hardau,Parkhaus Hardau II,1,Ruhig
-jungholz,Parkhaus Jungholz,1,Ruhig
-max_bill_platz,Parkhaus Max-Bill-Platz,1,Ruhig
-octavo,Parkhaus Octavo,1,Ruhig
-stampfenbach,Parkhaus Stampfenbach,1,Ruhig
-dorflinde,Parkhaus Dorflinde,2,Werktag
-feldegg,Parkhaus Feldegg,2,Werktag
-nordhaus,Parkhaus Nordhaus,2,Werktag
-park_hyatt,Parkhaus Park Hyatt,2,Werktag
-parkside,Parkhaus Parkside,2,Werktag
-pfingstweid,Parkhaus Pfingstweid,2,Werktag
-puls5,Puls 5 Parkgarage,2,Werktag
-uni_irchel,Parkhaus Uni Irchel,2,Werktag
-unispital_nord,Parkhaus USZ Nord,2,Werktag
-unispital_sued,Parkplatz USZ Süd,2,Werktag
-cp,Parkhaus City Parking,3,Einkauf & Freizeit
-globus,Parkhaus Globus,3,Einkauf & Freizeit
-hb,Parkhaus Hauptbahnhof,3,Einkauf & Freizeit
-helvetia,Parkhaus Helvetiaplatz,3,Einkauf & Freizeit
-jelmoli,Parkhaus Jelmoli,3,Einkauf & Freizeit
-opera,Parkhaus Opéra,3,Einkauf & Freizeit
-promenade,Parkhaus Hohe Promenade,3,Einkauf & Freizeit
-theater_11,Parkplatz Theater 11,3,Einkauf & Freizeit
-urania,Parkhaus Urania,3,Einkauf & Freizeit
+accu,Parkhaus Accu,1,Selten voll
+albisriederplatz,Parkhaus Albisriederplatz,1,Selten voll
+center_11,Parkhaus Center Eleven,1,Selten voll
+cityport,Parkhaus Cityport,1,Selten voll
+hardau,Parkhaus Hardau II,1,Selten voll
+jungholz,Parkhaus Jungholz,1,Selten voll
+max_bill_platz,Parkhaus Max-Bill-Platz,1,Selten voll
+octavo,Parkhaus Octavo,1,Selten voll
+stampfenbach,Parkhaus Stampfenbach,1,Selten voll
+dorflinde,Parkhaus Dorflinde,2,Werktags voll
+feldegg,Parkhaus Feldegg,2,Werktags voll
+nordhaus,Parkhaus Nordhaus,2,Werktags voll
+park_hyatt,Parkhaus Park Hyatt,2,Werktags voll
+parkside,Parkhaus Parkside,2,Werktags voll
+pfingstweid,Parkhaus Pfingstweid,2,Werktags voll
+puls5,Puls 5 Parkgarage,2,Werktags voll
+uni_irchel,Parkhaus Uni Irchel,2,Werktags voll
+unispital_nord,Parkhaus USZ Nord,2,Werktags voll
+unispital_sued,Parkplatz USZ Süd,2,Werktags voll
+cp,Parkhaus City Parking,3,Abends & wochenends voll
+globus,Parkhaus Globus,3,Abends & wochenends voll
+hb,Parkhaus Hauptbahnhof,3,Abends & wochenends voll
+helvetia,Parkhaus Helvetiaplatz,3,Abends & wochenends voll
+jelmoli,Parkhaus Jelmoli,3,Abends & wochenends voll
+opera,Parkhaus Opéra,3,Abends & wochenends voll
+promenade,Parkhaus Hohe Promenade,3,Abends & wochenends voll
+theater_11,Parkplatz Theater 11,3,Abends & wochenends voll
+urania,Parkhaus Urania,3,Abends & wochenends voll
 bleicherweg,Parkhaus Bleicherweg,4,Fast immer voll
 crowne_plaza,Parkhaus Crowne Plaza,4,Fast immer voll
 talgarten,Parkhaus Talgarten,4,Fast immer voll
