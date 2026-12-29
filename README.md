@@ -89,6 +89,6 @@ For further information about data collection, database integration, synchroniza
 
 | Team Member | Main Responsibility |
 |---|---|
-| Person A | Data collection, database management, SQL integration, and technical documentation |
-| Person B | Data cleaning, data integration, and data quality |
-| Person C | Exploratory data analysis and machine learning |
+| Andrea | Data collection, database management, SQL integration, and technical documentation |
+| Kristina | Data cleaning, data integration, and data quality |
+| Béa | Exploratory data analysis and machine learning |
