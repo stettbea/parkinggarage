@@ -58,7 +58,7 @@ parkinggarage/
 
 ## Database
 
-The PostgreSQL database contains four main tables:
+The PostgreSQL database contains five main tables:
 
 | Table | Description |
 |---|---|
@@ -66,6 +66,7 @@ The PostgreSQL database contains four main tables:
 | `occupancy_snapshot` | Raw parking occupancy measurements |
 | `occupancy_clean` | Cleaned parking occupancy measurements |
 | `weather_hourly` | Hourly weather data |
+| `garage_cluster` | k-means cluster per parking garage (from notebook 04) |
 
 Database access requires the `DATABASE_URL` environment variable. Database credentials are not stored in this repository.
 

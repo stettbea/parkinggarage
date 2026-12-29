@@ -56,3 +56,13 @@ CREATE TABLE IF NOT EXISTS occupancy_clean (
     PRIMARY KEY (parking_id, slot_utc),
     FOREIGN KEY (parking_id) REFERENCES parking_garage(parking_id)
 );
+
+-- k-Means-Cluster pro Parkhaus von Person B (notebook 04)
+-- Parkhäuser ohne Cluster haben hier keine Zeile.
+CREATE TABLE IF NOT EXISTS garage_cluster (
+    parking_id TEXT PRIMARY KEY,
+    cluster SMALLINT NOT NULL CHECK (cluster >= 1),
+    cluster_name TEXT NOT NULL,
+
+    FOREIGN KEY (parking_id) REFERENCES parking_garage(parking_id)
+);
