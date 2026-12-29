@@ -1,198 +1,231 @@
 # Data Pipeline – Zurich Parking Garage Analytics
 
+*Status: final run with the data cut-off on 20 December 2026.*
+
 ## 1. Overview
 
-This project collects, processes, and stores parking garage occupancy and weather data to support data analysis and machine learning.
-
-The data pipeline follows this structure:
+This project collects, cleans and stores parking garage occupancy and weather data for Zurich, and uses them for exploratory data analysis, clustering and a classification model.
 
 ```text
-Zurich Parking Guidance System (PLS)
-                |
-                v
-       Python Data Collector
-                |
-                v
-     Raw CSV Files + Neon PostgreSQL
-                |
-                v
-      Data Cleaning (Person B)
-                |
-                v
-        Processed CSV Files
-                |
-                v
-  Database Synchronization (Person A)
-                |
-                v
-  SQL Joins with Garage and Weather Data
-                |
-                v
-   EDA and Machine Learning (Person C)
+PLS feed (City of Zurich, RSS/XML)              Open-Meteo API (JSON)
+        |  every 15 min, GitHub Actions                 |  daily, GitHub Actions
+        |  via Cloudflare Worker relay (since 9 Dec)     |
+        v                                               v
+collect_parking_data.py                       collect_weather_data.py
+        |                                               |
+        v                                               v
+data/raw/parking_YYYY-MM.csv                  data/raw/weather_YYYY-MM.csv
+        |  sync_parking_data.py                         |
+        v                                               v
+   occupancy_snapshot  ------------- Neon PostgreSQL -------------  weather_hourly
+        |
+        v
+Integration and cleaning (B, notebook 02)  +  city garage dataset, web scraping, swisstopo
+        |
+        v
+data/processed/garages.csv, occupancy_clean.csv
+        |  sync_processed_data.py (A)
+        v
+   parking_garage, occupancy_clean  -------- Neon PostgreSQL
+        |
+        v
+k-means clustering and tests (B, notebook 04) -> data/processed/garage_clusters.csv
+        |  load_garage_clusters.py (A)
+        v
+   garage_cluster  -------------------------- Neon PostgreSQL
+        |
+        v
+SQL joins from Python
+        |-- notebook 01: collection and database (A)
+        |-- notebook 03: EDA (C)
+        '-- notebook 05: model (C)
 ```
-
-Weather data is collected separately and stored in the same PostgreSQL database before being joined with the cleaned parking data.
 
 ## 2. Data Sources
 
 ### 2.1 Parking Garage Data
 
-- **Source:** Zurich Parking Guidance System (PLS)
+- **Source:** Zurich Parking Guidance System (PLS), `https://www.pls-zh.ch/plsFeed/rss`, licence CC-0
 - **Original format:** XML/RSS
-- **Collection frequency:** Every 15 minutes via GitHub Actions
-- **Python script:** `src/collect_parking_data.py`
-- **CSV storage:** `data/raw/parking_YYYY-MM.csv`
-- **Database storage:** Neon PostgreSQL
+- **Collection frequency:** every 15 minutes via GitHub Actions (cron `7,22,37,52 * * * *`)
+- **Python scripts:** `src/collect_parking_data.py` (download and CSV), `src/sync_parking_data.py` (new rows to the database)
+- **CSV storage:** `data/raw/parking_YYYY-MM.csv` (one file per month, committed to GitHub)
+- **Database table:** `occupancy_snapshot`
 
-The dataset contains information about parking garages, including available parking spaces, operational status, and timestamps.
+Each snapshot contains all 37 garages of the feed: `parking_id`, name, address, status (open / closed / unknown), free spaces, and the time of the garage's last report (`source_updated_at_utc`).
 
-### 2.2 Weather Data
+**Relay and retries:** Since 9 December the PLS server blocks requests from GitHub's servers. The feed is therefore fetched through a Cloudflare Worker relay (`cloudflare/pls-relay-worker.js`); its URL is stored as the GitHub secret `PLS_FEED_URL`. The PLS server also drops many connections from the relay (HTTP 522), so the collector retries up to 8 times (about 5 minutes).
 
-- **Source:** Open-Meteo Historical Forecast API
+### 2.2 Garage Master Data (integration, B)
+
+The feed only contains *free* spaces. To compute the occupancy rate, B adds the capacity of each garage (notebook 02):
+
+| Source | Access | Content |
+|---|---|---|
+| City of Zurich: "Öffentlich zugängliche Parkhäuser" | web API (WFS, GeoJSON) | capacity, coordinates |
+| Detail pages on pls-zh.ch | web scraping (BeautifulSoup) | capacity of garages missing in the city dataset |
+| swisstopo address search | web API | coordinates of garages missing in the city dataset |
+
+The feed and the city dataset have no common key; they are matched by normalised name (29 garages), by hand (5) and by scraping (2). Result: `data/processed/garages.csv`.
+
+### 2.3 Weather Data
+
+- **Source:** Open-Meteo Historical Forecast API, point Zurich centre (47.377 N / 8.542 E)
 - **Original format:** JSON
-- **Collection frequency:** Daily via GitHub Actions
-- **Python script:** `src/collect_weather_data.py`
+- **Collection frequency:** daily via GitHub Actions (12:13 UTC)
+- **Python script:** `src/collect_weather_data.py` (CSV and database in one step)
 - **CSV storage:** `data/raw/weather_YYYY-MM.csv`
-- **Database storage:** Neon PostgreSQL
+- **Database table:** `weather_hourly`
 
-The weather dataset contains hourly measurements of:
+Hourly values: temperature, precipitation, snowfall, wind speed, cloud cover, weather code.
 
-- Temperature
-- Precipitation
-- Snowfall
-- Wind speed
-- Cloud cover
-- Weather conditions (weather code)
-
-**Important:** Precipitation and snowfall values represent the preceding hour. This must be considered when interpreting relationships between weather and parking garage occupancy.
+**Important:** precipitation and snowfall are the sums of the preceding hour. An hour counts as "rain" from 0.1 mm.
 
 ## 3. Database Structure
 
-The project uses a PostgreSQL database hosted on Neon.
+PostgreSQL hosted on Neon. Schema: `sql/schema.sql` (created with `src/create_tables.py`).
 
-The database contains four main tables:
+| Table | Content | Primary key | Foreign key | Rows (final run) |
+|---|---|---|---|---|
+| `parking_garage` | master data: name, address, capacity, coordinates, matching method | `parking_id` | – | 37 |
+| `occupancy_snapshot` | raw snapshots from the collector | (`parking_id`, `fetched_at_utc`) | `parking_id` → `parking_garage` | 212,750 up to 20 Dec (keeps growing) |
+| `occupancy_clean` | cleaned 15-minute slots with occupancy rate and local time features (B) | (`parking_id`, `slot_utc`) | `parking_id` → `parking_garage` | 181,761 |
+| `weather_hourly` | hourly weather | `weather_time_utc` | – | one row per hour (keeps growing) |
+| `garage_cluster` | k-means cluster per garage (B, notebook 04) | `parking_id` | `parking_id` → `parking_garage` | 33 |
 
-| Table | Description |
-|---|---|
-| `parking_garage` | Master data containing parking garage information |
-| `occupancy_snapshot` | Raw parking garage measurements |
-| `weather_hourly` | Hourly weather data |
-| `occupancy_clean` | Cleaned parking garage occupancy measurements |
+Weather has no foreign key: it is linked by time (section 5.2). Garages without a cluster have no row in `garage_cluster`.
 
-The database schema is defined in:
+The database is accessed with the `DATABASE_URL` environment variable (`.env` locally, GitHub secret in the workflows). Credentials are never committed to the repository.
 
-`sql/schema.sql`
-
-The database is accessed using the `DATABASE_URL` environment variable.
-
-Database credentials must never be committed to the GitHub repository.
-
-## 4. Data Collection and Synchronization
+## 4. Data Collection, Cleaning and Synchronization
 
 ### 4.1 Automated Data Collection
 
-Parking garage and weather data are collected automatically using GitHub Actions.
+Defined in `.github/workflows/collect.yml` and `.github/workflows/weather.yml`. Both workflows commit the new CSV rows to GitHub and write them to Neon. Both share the concurrency group `collect`, so they never push at the same time.
 
-The automated workflows are defined in:
+### 4.2 Data Cleaning (B, notebook 02)
 
-- `.github/workflows/collect.yml`
-- `.github/workflows/weather.yml`
+The analysis period is **20 October to 20 December 2026** (data cut-off). The collector keeps running, but later rows are not used in the main analysis.
 
-The collected raw data is stored in CSV files and synchronized with Neon PostgreSQL.
+| Rule | Problem in the data | Decision |
+|---|---|---|
+| 1 | status `unknown` or no number (P West never reports a number) | remove the row |
+| 2 | value unchanged for days | remove values unchanged for **more than 48 h** |
+| 2b | Züri 11: value always 43 | remove garages whose value **never** changes |
+| 3 | Messe: display stops at 999; Hafen Enge: no capacity | exclude both garages |
+| 4 | several snapshots in the same 15-minute slot (double runs) | keep the first one per slot and garage |
+| 5 | feed reports more free spaces than the city capacity (8 garages) | capacity = maximum of city value and highest reported value |
 
-### 4.2 Data Cleaning
+Occupancy rate = (capacity − free spaces) / capacity. Hour, date, weekday and weekend are computed in **Zurich local time** (including the change to winter time on 25 October).
 
-Person B is responsible for cleaning and preparing the parking garage data.
+**Result:** 212,750 raw rows → 181,761 clean rows for 33 of 37 garages (`data/processed/occupancy_clean.csv`).
 
-The processed datasets are stored in:
+### 4.3 Clustering (B, notebook 04)
 
-- `data/processed/garages.csv`
-- `data/processed/occupancy_clean.csv`
+k-means groups the 33 garages by their weekly occupancy profile into four clusters (`data/processed/garage_clusters.csv`):
 
-The cleaning process prepares the data for consistent occupancy analysis.
+| Cluster | Name | Garages |
+|---|---|---|
+| 1 | Selten voll | 9 |
+| 2 | Werktags voll | 10 |
+| 3 | Abends & wochenends voll | 9 |
+| 4 | Fast immer voll | 5 |
 
-### 4.3 Synchronization of Cleaned Data
+### 4.4 Synchronization with the Database (A)
 
-Person A is responsible for importing the cleaned datasets into Neon PostgreSQL.
-
-The synchronization is performed using:
+Changes in the processed CSV files are **not** synchronized automatically. After B pushes new files, A runs:
 
 ```bash
-python src/sync_processed_data.py
+python src/sync_processed_data.py   # updates parking_garage, replaces occupancy_clean
+python src/load_garage_clusters.py  # replaces garage_cluster
 ```
 
-This script updates the parking garage master data and replaces the contents of `occupancy_clean` with the latest processed dataset.
+Both scripts check the data before writing (no duplicates, valid values, every `parking_id` known) and write in one transaction: if anything fails, the database stays unchanged.
 
-**Important:** Changes made by Person B are not automatically synchronized with Neon. After the processed CSV files are updated, Person A must run the synchronization script again.
+### 4.5 Order of the Final Run
+
+1. **B:** notebooks 02 and 04 → push `garages.csv`, `occupancy_clean.csv`, `garage_clusters.csv`
+2. **A:** `sync_processed_data.py` and `load_garage_clusters.py` → run notebook 01
+3. **C:** run notebooks 03 and 05
 
 ## 5. Data Integration Using SQL
 
-### 5.1 Parking Garage Information
+### 5.1 Garage Information and Clusters
 
-The cleaned occupancy measurements are linked to the parking garage master data using the shared `parking_id` column.
+The cleaned slots are linked to the master data and the clusters with the shared `parking_id`:
 
-The SQL query is stored in:
+```sql
+FROM occupancy_clean AS c
+JOIN parking_garage AS g        ON c.parking_id = g.parking_id
+LEFT JOIN garage_cluster AS gc  ON gc.parking_id = c.parking_id
+```
 
-`sql/queries/parking_clean_with_details.sql`
-
-This join adds information such as:
-
-- Parking garage name
-- Address
-- Latitude
-- Longitude
+The `LEFT JOIN` keeps garages without a cluster (their cluster is `NULL`).
 
 ### 5.2 Weather Data Integration
 
-Parking garage occupancy data is collected approximately every 15 minutes, while weather data is available hourly.
-
-To combine these datasets, each occupancy measurement is matched with the weather record corresponding to its UTC hour.
-
-The SQL join condition is:
+Occupancy is available every 15 minutes, weather hourly. Each slot is matched with the weather of its UTC hour:
 
 ```sql
-ON w.weather_time_utc = DATE_TRUNC('hour', c.slot_utc)
+LEFT JOIN weather_hourly AS w
+    ON w.weather_time_utc = date_trunc('hour', c.slot_utc)
 ```
 
-For example, an occupancy measurement recorded at 10:15 UTC is matched with the weather record at 10:00 UTC.
+For example, a slot at 10:15 UTC gets the weather of 10:00 UTC. In the final run, every slot has weather data.
 
-A `LEFT JOIN` is used to retain occupancy measurements even when matching weather data is unavailable.
+### 5.3 SQL Queries in the Repository
 
-Time-based analyses should account for the `Europe/Zurich` time zone when interpreting local hours and weekdays.
+| File | Used by | Content |
+|---|---|---|
+| `sql/queries/c_analysis_dataset.sql` | `src/analysis_prep.py` → notebooks 03 and 05 | analysis dataset: clean slots + master data + clusters + weather |
+| `sql/queries/parking_clean_with_details.sql` | – | clean slots + master data (simple example) |
+| notebook `01_collection_database.ipynb` | A | five queries from Python with `JOIN`, `GROUP BY`, aggregations, window function |
 
-## 6. Data Availability for Analysis
+## 6. Notebooks
 
-The cleaned and integrated data is provided to Person C for exploratory data analysis (EDA) and machine learning.
+| Notebook | Owner | Content |
+|---|---|---|
+| `01_collection_database.ipynb` | A | data collection, database tables and keys, SQL queries from Python |
+| `02_integration_cleaning.ipynb` | B | integration of the sources, cleaning, map |
+| `03_eda.ipynb` | C | exploratory data analysis (graphical and non-graphical) |
+| `04_stats_clustering.ipynb` | B | k-means, cluster map, chi-squared test, ANOVA |
+| `05_model.ipynb` | C | classification "high utilization (≥ 85 %) in 30 minutes", comparison by weekday/weekend and cluster |
+| `06_christmas.ipynb` | B | optional extra: do the clusters behave as expected from 21 to 26 December? |
 
-The existing SQL query for the analysis dataset is stored in:
-
-`sql/queries/c_analysis_dataset.sql`
-
-The corresponding Python functionality is implemented in:
-
-`src/analysis_prep.py`
-
-Person C is responsible for running and validating the analysis code.
-
-All analytical work should use the cleaned occupancy measurements rather than the unprocessed raw data.
+Notebooks 03 and 05 read their data from PostgreSQL with `load_data()` in `src/analysis_prep.py`. `load_data(source="csv")` runs the same join on the CSV files, only as an explicit offline check. Notebook 06 is a separate extra: it cleans the days after the cut-off itself and does not change the main data, the clusters or the database.
 
 ## 7. Team Responsibilities
 
 | Team Member | Responsibilities |
 |---|---|
-| **Person A** | Data collection, database setup, data synchronization, SQL integration, and technical documentation |
-| **Person B** | Data cleaning, data quality checks, and preparation of processed datasets |
-| **Person C** | Exploratory data analysis, visualization, and machine learning |
+| **Andrea (A)** | data collection, database setup, synchronization, SQL integration (notebook 01), technical documentation |
+| **Kristina (B)** | data integration, cleaning, geodata, k-means, statistical tests |
+| **Béa (C)** | exploratory data analysis, model, results and conclusions |
 
 ## 8. Data Quality and Maintenance
 
-Several measures support data quality and reproducibility:
+**Completeness of the collection** (notebook 01, query 3.1), 20 October to 20 December:
 
-- Raw datasets are preserved in CSV format.
-- Processed datasets are stored separately from raw data.
-- Database constraints help prevent invalid or duplicate records.
-- SQL joins are used to integrate data without modifying the original tables.
-- Automated workflows support continuous data collection.
-- SQL queries and Python scripts are version-controlled using GitHub.
+| Period | Filled 15-minute slots |
+|---|---|
+| 20–22 Oct (start-up) | 12 % |
+| 23 Oct – 8 Dec | 99.7 % |
+| 9–20 Dec (relay) | 89 % |
+| overall | 93 % |
 
-Before the final analysis, the processed datasets should be updated and synchronized with Neon to ensure that the available data is consistent across the project.
+On 45 days GitHub started more than 96 runs; the double runs are removed in cleaning rule 4.
+
+**Measures for data quality and reproducibility:**
+
+- Raw data is kept unchanged in CSV files and in `occupancy_snapshot`; cleaned data is stored separately.
+- Primary keys prevent duplicate measurements; foreign keys reject data for unknown garages; `CHECK` constraints reject impossible values (e.g. negative free spaces, occupancy above 100 %).
+- Synchronization scripts write in one transaction and check the row counts afterwards.
+- SQL joins combine the tables without modifying them.
+- The figures of notebooks 01, 03 and 05 carry their source, period and sample size.
+- Code, SQL and data are version-controlled on GitHub.
+
+**Known limitations:**
+
+- At several central garages the feed never reports more than part of the city capacity as free (e.g. Zürichhorn at most 50 of 195), so their occupancy may be overestimated.
+- The weather is one point for the whole city.
+- About two months of data; the model is tested on one week (14–20 Dec, the week before Christmas).

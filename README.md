@@ -93,3 +93,19 @@ For further information about data collection, database integration, synchroniza
 | Andrea | Data collection, database management, SQL integration, and technical documentation |
 | Kristina | Data cleaning, data integration, and data quality |
 | Béa | Exploratory data analysis and machine learning |
+
+## AI Usage
+
+| Tool | Used for |
+|---|---|
+| Claude | Support with code (e.g. feed relay, loading the clusters into the database), recalculation of the results, slide design, first draft of the talk and the appendix |
+| GitHub Copilot | Support with code |
+
+**Advantage:** Speed. When the parking server blocked GitHub on 9 December, a relay was ready on the same day.
+
+**Disadvantage:** Answers can sound right and still be wrong. Every number has to be checked against the notebooks.
+
+**What did not work:**
+
+- The relay did not fully solve the block. The server also drops connections from the relay (HTTP 522). Even with up to 8 retries, only about 89 % of the 15-minute slots have been filled since 9 December (99.7 % before).
+- Claude had no access to the live database. It could only recheck the results with the exported CSV files.
