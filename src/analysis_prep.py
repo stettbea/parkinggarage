@@ -1,11 +1,11 @@
 """
 Data loading for Person C's notebooks (03_eda, 05_model).
 
-load_data() returns B's cleaned occupancy data, joined with the garage master data
-and the hourly weather, plus the time features used in the EDA and the model.
+load_data() returns B's cleaned occupancy data, joined with the garage master data,
+B's k-means clusters and the hourly weather, plus the time features used in the EDA and the model.
 
 Source: PostgreSQL (Neon) via DATABASE_URL in .env -> sql/queries/c_analysis_dataset.sql
-(joins of occupancy_clean, parking_garage and weather_hourly, run from Python).
+(joins of occupancy_clean, parking_garage, garage_cluster and weather_hourly, run from Python).
 
 There is no silent fallback: if the database is not reachable, load_data() raises an error.
 load_data(source="csv") runs the same join in pandas on data/processed and data/raw, only
@@ -47,6 +47,7 @@ def _load_sql(url):
     df["slot_utc"] = pd.to_datetime(df["slot_utc"], utc=True)
     for c in ["free_spaces", "capacity_used", "occupancy_rate", "latitude", "longitude", "temperature_c", "precipitation_mm"]:
         df[c] = pd.to_numeric(df[c])
+    df["cluster"] = pd.to_numeric(df["cluster"]).astype("Int64")
     return df
 
 
@@ -61,10 +62,13 @@ def _load_csv():
     weather = weather.drop_duplicates("weather_time_utc")
 
     df = clean.merge(garages[["parking_id", "parking_name", "latitude", "longitude"]], on="parking_id", how="inner")
+    clusters = pd.read_csv(PROCESSED / "garage_clusters.csv")
+    df = df.merge(clusters[["parking_id", "cluster", "cluster_name"]], on="parking_id", how="left")
+    df["cluster"] = df["cluster"].astype("Int64")
     df["weather_time_utc"] = df["slot_utc"].dt.floor("h")
     df = df.merge(weather[["weather_time_utc", "temperature_c", "precipitation_mm"]], on="weather_time_utc", how="left")
     cols = ["slot_utc", "parking_id", "parking_name", "free_spaces", "capacity_used", "occupancy_rate",
-            "is_weekend", "latitude", "longitude", "temperature_c", "precipitation_mm"]
+            "is_weekend", "latitude", "longitude", "cluster", "cluster_name", "temperature_c", "precipitation_mm"]
     return df[cols].sort_values(["parking_id", "slot_utc"]).reset_index(drop=True)
 
 
