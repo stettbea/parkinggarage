@@ -12,11 +12,12 @@ The objective is to understand how parking garage utilization varies across loca
 
 ## Data Sources
 
-The project combines two main data sources:
+The project combines three main data sources:
 
 | Data Source | Description |
 |---|---|
 | Zurich Parking Guidance System (PLS) | Parking garage availability and status data, collected approximately every 15 minutes |
+| City of Zurich Open Data | Capacity, address and coordinates of 136 public parking garages (web API). Two missing capacities come from web scraping of pls-zh.ch, two missing coordinates from the swisstopo address search |
 | Open-Meteo Historical Forecast API | Hourly weather data, including temperature, precipitation, snowfall, wind speed, and cloud cover |
 
 ## Technologies
